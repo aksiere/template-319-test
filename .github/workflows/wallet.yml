@@ -1,0 +1,39 @@
+name: Wallet
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WALLET_DEMO: "false"
+      COMPOSE_PROJECT_NAME: wallet_ci
+    steps:
+      - name: Fetch the SHA-256 revision
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Check types and unit tests
+        run: |
+          npm ci
+          npm run lint
+          npm test
+      - name: Start two replicas and verify the gateway
+        run: |
+          export WALLET_API_TOKEN="$(openssl rand -hex 32)"
+          echo "::add-mask::$WALLET_API_TOKEN"
+          docker compose up -d --build
+          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:3000/health
+          test "$(docker compose ps -q app | wc -l)" -eq 2
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/graphql)" = 401
+          npm run test:e2e
+          docker image inspect "$(docker compose images -q app | head -1)" --format 'App size in bytes {{.Size}}'
+          docker compose logs app
+      - if: failure()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down -v
