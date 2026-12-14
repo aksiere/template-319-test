@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-cert
     && rm -rf /var/lib/apt/lists/*
 
 FROM base AS dependencies
-COPY package.json package-lock.json prisma.config.ts ./
+COPY package.json package-lock.json prisma.config.ts tsconfig*.json ./
 COPY prisma ./prisma
 RUN npm ci --no-audit --no-fund
 
@@ -13,7 +13,7 @@ USER node
 CMD ["./node_modules/.bin/prisma", "migrate", "deploy"]
 
 FROM dependencies AS build
-COPY tsconfig*.json nest-cli.json ./
+COPY nest-cli.json ./
 COPY src ./src
 RUN npm run build && npm prune --omit=dev --ignore-scripts --no-audit --no-fund
 

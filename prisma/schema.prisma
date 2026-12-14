@@ -1,6 +1,8 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+  output              = "../src/generated/prisma"
 }
 
 datasource db {

@@ -37,7 +37,9 @@ async function bootstrap() {
     Number(process.env.PORT ?? 3917),
     process.env.HOST ?? '127.0.0.1',
   );
-  Logger.log('Listening at ' + (await app.getUrl()));
+  Logger.log(
+    `Listening at ${await app.getUrl()} after ${Math.round(process.uptime() * 1000)} ms`,
+  );
 }
 
 await bootstrap();
