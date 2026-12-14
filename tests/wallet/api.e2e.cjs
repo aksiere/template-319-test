@@ -1,3 +1,4 @@
+const { readFileSync } = require('node:fs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
@@ -31,6 +32,19 @@ function error(result, code) {
     JSON.stringify(result),
   );
 }
+
+test('README responses match the API for all three users', async () => {
+  const readme = readFileSync('README.md', 'utf8').replaceAll('\r\n', '\n');
+  assert.ok(readme.includes(query));
+  const responses = [...readme.matchAll(/```json\n([\s\S]*?)\n```/g)];
+  assert.equal(responses.length, 3);
+  for (const [index, name] of ['Alice', 'Bob', 'Charlie'].entries()) {
+    assert.deepEqual(
+      await request(query, { name }, index),
+      JSON.parse(responses[index][1]),
+    );
+  }
+});
 
 test('seeded balances, holds, partial captures, failures and UTC boundaries', async () => {
   const alice = await user('Alice');
