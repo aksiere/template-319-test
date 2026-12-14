@@ -64,7 +64,7 @@ start at the same time, and how you would make them run exactly once -->
 
 ## Dockerfile
 
-Chosen: Multi-stage Node 24 Debian slim build (`Dockerfile`). The runtime contains compiled output, package metadata, production dependencies, CA certificates and OpenSSL. The separate migration target retains the toolchain. The server runs as node with a read-only filesystem. The CI gateway step reports the image size in bytes and per-process time to listen in the application log.
+Chosen: Multi-stage Node 24 Debian slim build (`Dockerfile`). The runtime contains compiled output, package metadata, production dependencies, CA certificates and OpenSSL. The separate migration target retains the toolchain. The server runs as node with a read-only filesystem. On the [first successful container startup](https://github.com/aksiere/template-319-test/actions/runs/49380799236/job/151978611318), the processes listened after 502 and 537 ms. Both passed health checks within six seconds. That run caught a separate gateway readiness race. The CI gateway step reports the current image size in bytes.
 
 <!-- OWNER: what ends up in the final image and why; its size and start
 time -->
