@@ -9,12 +9,14 @@
   "scripts": {
     "postinstall": "prisma generate",
     "build": "nest build",
-    "format": "prettier --write \"src/**/*.ts\" prisma.config.ts",
+    "format": "prettier --write \"src/**/*.ts\" \"!src/generated/**\" \"tests/**/*.{cjs,mjs}\" prisma.config.ts",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main",
-    "lint": "eslint \"src/**/*.ts\" prisma.config.ts --fix"
+    "start:prod": "node dist/main.js",
+    "lint": "eslint \"src/**/*.ts\" prisma.config.ts",
+    "test": "npm run build && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
+    "test:e2e": "node --test tests/wallet/api.e2e.cjs"
   },
   "dependencies": {
     "@apollo/server": "^5.5.3",
@@ -41,10 +43,26 @@
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.2",
     "globals": "^17.0.0",
+    "jest": "^30.5.2",
     "prettier": "^3.4.2",
     "prisma": "^7.10.1",
     "source-map-support": "^0.5.21",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"
+  },
+  "jest": {
+    "rootDir": ".",
+    "roots": [
+      "<rootDir>/tests"
+    ],
+    "testMatch": [
+      "**/*.spec.mjs"
+    ]
+  },
+  "overrides": {
+    "@graphql-tools/utils": "12.1.0",
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
   }
 }
